@@ -37,7 +37,7 @@ jobs:
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v4.0.1
         with:
-          terraform_version: "~> 1.15.0"
+          terraform_version: "1.15.9"
       - name: Initialize terraform working directory
         run: terraform -chdir=./infra/terraform init -backend-config=stg.tfbackend -reconfigure
       - name: Apply Terraform changes
