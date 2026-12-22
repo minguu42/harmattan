@@ -61,7 +61,7 @@ func runTestCase(t *testing.T, path string) {
 
 	if file, ok := files["setup.sql"]; ok {
 		require.NoError(t, tdb.TruncateAll(t.Context()))
-		require.NoError(t, tdb.ExecScript(t.Context(), file))
+		require.NoError(t, tdb.Exec(t.Context(), file))
 	}
 
 	requestFile, ok := files["request"]

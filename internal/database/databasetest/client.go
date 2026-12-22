@@ -12,7 +12,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"runtime"
-	"strings"
 	"testing"
 	"time"
 
@@ -64,7 +63,7 @@ func NewClient(ctx context.Context, databaseName string) (*Client, error) {
 		User:     user,
 		Password: password,
 	}
-	db, err := sql.Open("mysql", dsn.String())
+	db, err := sql.Open("mysql", dsn.String()+"&multiStatements=true")
 	if err != nil {
 		return nil, errtrace.Wrap(err)
 	}
@@ -96,22 +95,12 @@ func NewClient(ctx context.Context, databaseName string) (*Client, error) {
 
 func applySchema(ctx context.Context, db *sql.DB) error {
 	_, f, _, _ := runtime.Caller(0)
-	data, err := os.ReadFile(filepath.Join(filepath.Dir(f), "..", "..", "..", "infra", "mysql", "schema.sql"))
+	schema, err := os.ReadFile(filepath.Join(filepath.Dir(f), "..", "..", "..", "infra", "mysql", "schema.sql"))
 	if err != nil {
 		return errtrace.Wrap(err)
 	}
-
-	for query := range strings.SplitSeq(string(data), ";") {
-		if query = strings.TrimSpace(query); query == "" {
-			continue
-		}
-		if !strings.HasPrefix(strings.ToUpper(query), "CREATE TABLE") {
-			return errtrace.Wrap(errors.New("only CREATE TABLE statements are supported"))
-		}
-
-		if _, err := db.ExecContext(ctx, query); err != nil {
-			return errtrace.Wrap(err)
-		}
+	if _, err := db.ExecContext(ctx, string(schema)); err != nil {
+		return errtrace.Wrap(err)
 	}
 	return nil
 }
@@ -122,31 +111,9 @@ func (c *Client) Close() error {
 	return errtrace.Wrap(errors.Join(dbErr, containerErr))
 }
 
-func (c *Client) ExecScript(ctx context.Context, script string) error {
-	var stmts []string
-	var b strings.Builder
-	for line := range strings.Lines(script) {
-		trimmed := strings.TrimSpace(line)
-		if trimmed == "" || strings.HasPrefix(trimmed, "--") {
-			continue
-		}
-
-		b.WriteString(line)
-		if strings.HasSuffix(trimmed, ";") {
-			stmts = append(stmts, strings.TrimSuffix(strings.TrimSpace(b.String()), ";"))
-			b.Reset()
-		}
-	}
-	if stmt := strings.TrimSpace(b.String()); stmt != "" {
-		stmts = append(stmts, stmt)
-	}
-
-	for _, stmt := range stmts {
-		if _, err := c.db.ExecContext(ctx, stmt); err != nil {
-			return errtrace.Wrap(err, slog.String("statement", stmt))
-		}
-	}
-	return nil
+func (c *Client) Exec(ctx context.Context, query string) error {
+	_, err := c.db.ExecContext(ctx, query)
+	return errtrace.Wrap(err)
 }
 
 func (c *Client) TruncateAndInsert(ctx context.Context, tableRows []any) error {
