@@ -1,4 +1,4 @@
-package api_test
+package e2e_test
 
 import (
 	"context"
@@ -25,18 +25,16 @@ const (
 )
 
 var (
-	jst *time.Location
 	ts  *httptest.Server
 	tdb *databasetest.Client
 )
 
 func init() {
 	var err error
-	jst, err = time.LoadLocation("Asia/Tokyo")
+	time.Local, err = time.LoadLocation("Asia/Tokyo")
 	if err != nil {
 		log.Fatalf("failed to load location: %v", err)
 	}
-	time.Local = jst
 	atel.SetLogger(atel.New(os.Stdout, slog.LevelError, false))
 }
 
@@ -69,20 +67,13 @@ func TestMain(m *testing.M) {
 		log.Fatalf("%+v", err)
 	}
 
-	ts = httptest.NewServer(fixNow(fixID(h, fixedID), time.Date(2025, 1, 1, 0, 10, 0, 0, jst)))
+	now := time.Date(2025, 1, 1, 0, 10, 0, 0, time.Local)
+	ts = httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		ctx := clock.WithFixedNow(r.Context(), now)
+		ctx = idgen.WithFixedULID(ctx, fixedID)
+		h.ServeHTTP(w, r.WithContext(ctx))
+	}))
 	defer ts.Close()
 
 	m.Run()
-}
-
-func fixID(next http.Handler, id string) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		next.ServeHTTP(w, r.WithContext(idgen.WithFixedULID(r.Context(), id)))
-	})
-}
-
-func fixNow(next http.Handler, tm time.Time) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		next.ServeHTTP(w, r.WithContext(clock.WithFixedNow(r.Context(), tm)))
-	})
 }

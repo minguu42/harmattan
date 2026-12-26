@@ -12,6 +12,7 @@ CLAUDE.md
 Makefile
 compose.yaml
 doc/
+e2e/
 eslint.config.js
 infra/
 node_modules/

@@ -4,6 +4,7 @@ on:
     paths:
       - .github/workflows/integrate-api.yaml
       - "cmd/api/**"
+      - "e2e/**"
       - "internal/**"
       - go.mod
       - go.sum
@@ -30,8 +31,8 @@ jobs:
           go-version-file: go.mod
       - name: Format code
         run: |
-          go tool goimports -l -w ./cmd/api ./internal
-          go fix ./cmd/api/... ./internal/...
+          go tool goimports -l -w ./cmd/api ./e2e ./internal
+          go fix ./cmd/api/... ./e2e/... ./internal/...
       - name: Check for changes
         run: git diff --exit-code
   check-generated-code:
@@ -50,7 +51,7 @@ jobs:
       - name: Generate code
         run: |
           go generate ./cmd/api/... ./internal/...
-          go tool goimports -l -w ./cmd/api ./internal
+          go tool goimports -l -w ./cmd/api ./e2e ./internal
       - name: Check for changes
         run: |
           git add -N .
@@ -70,8 +71,8 @@ jobs:
           go-version-file: go.mod
       - name: Run linting
         run: |
-          go vet ./cmd/api/... ./internal/...
-          go tool staticcheck ./cmd/api/... ./internal/...
+          go vet ./cmd/api/... ./e2e/... ./internal/...
+          go tool staticcheck ./cmd/api/... ./e2e/... ./internal/...
   test:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
@@ -86,7 +87,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: Run tests
-        run: go test -shuffle=on ./cmd/api/... ./internal/...
+        run: go test -shuffle=on ./cmd/api/... ./e2e/... ./internal/...
   build-container-image:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 5
