@@ -12,7 +12,7 @@ import (
 )
 
 func TestClient_CreateTask(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},
@@ -44,7 +44,7 @@ func TestClient_CreateTask(t *testing.T) {
 func TestClient_CountTasks(t *testing.T) {
 	completedAt := time.Date(2025, 1, 10, 0, 0, 0, 0, jst)
 
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},
@@ -87,7 +87,7 @@ func TestClient_ListTasks(t *testing.T) {
 	completedAt := time.Date(2025, 1, 10, 0, 0, 0, 0, jst)
 	dueOn := plain.NewDate(2025, 2, 1)
 
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},
@@ -258,7 +258,7 @@ func TestClient_ListTasks(t *testing.T) {
 }
 
 func TestClient_GetTaskByID(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},
@@ -324,7 +324,7 @@ func TestClient_GetTaskByID(t *testing.T) {
 }
 
 func TestClient_UpdateTask(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},
@@ -364,7 +364,7 @@ func TestClient_UpdateTask(t *testing.T) {
 }
 
 func TestClient_DeleteTaskByID(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},

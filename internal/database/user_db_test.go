@@ -12,7 +12,7 @@ import (
 )
 
 func TestClient_CreateUser(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{},
 	}))
 
@@ -32,7 +32,7 @@ func TestClient_CreateUser(t *testing.T) {
 }
 
 func TestClient_GetUserByID(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "hashedpassword1", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},
@@ -74,7 +74,7 @@ func TestClient_GetUserByID(t *testing.T) {
 }
 
 func TestClient_GetUserByEmail(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "hashedpassword1", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},

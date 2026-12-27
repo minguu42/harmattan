@@ -11,7 +11,7 @@ import (
 )
 
 func TestClient_CreateTag(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},
@@ -35,7 +35,7 @@ func TestClient_CreateTag(t *testing.T) {
 }
 
 func TestClient_CountTags(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 			{ID: "user02", Email: "user02@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 2, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 2, 0, jst)},
@@ -72,7 +72,7 @@ func TestClient_CountTags(t *testing.T) {
 }
 
 func TestClient_ListTags(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},
@@ -129,7 +129,7 @@ func TestClient_ListTags(t *testing.T) {
 }
 
 func TestClient_GetTagByID(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},
@@ -176,7 +176,7 @@ func TestClient_GetTagByID(t *testing.T) {
 }
 
 func TestClient_GetTagsByIDs(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},
@@ -224,7 +224,7 @@ func TestClient_GetTagsByIDs(t *testing.T) {
 }
 
 func TestClient_UpdateTag(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},
@@ -248,7 +248,7 @@ func TestClient_UpdateTag(t *testing.T) {
 }
 
 func TestClient_DeleteTagByID(t *testing.T) {
-	require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+	require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 		database.Users{
 			{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 		},

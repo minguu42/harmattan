@@ -63,7 +63,8 @@ func NewClient(ctx context.Context, databaseName string) (*Client, error) {
 		User:     user,
 		Password: password,
 	}
-	db, err := sql.Open("mysql", dsn.String()+"&multiStatements=true")
+	// 外部キーの順序を気にせずにテストデータを操作できるように、全接続で外部キー制約を無効化する
+	db, err := sql.Open("mysql", dsn.String()+"&multiStatements=true&foreign_key_checks=0")
 	if err != nil {
 		return nil, errtrace.Wrap(err)
 	}
@@ -75,9 +76,6 @@ func NewClient(ctx context.Context, databaseName string) (*Client, error) {
 	}
 
 	if err := applySchema(ctx, db); err != nil {
-		return nil, errtrace.Wrap(err)
-	}
-	if _, err := db.ExecContext(ctx, "set FOREIGN_KEY_CHECKS = 0"); err != nil {
 		return nil, errtrace.Wrap(err)
 	}
 
@@ -116,7 +114,7 @@ func (c *Client) Exec(ctx context.Context, query string) error {
 	return errtrace.Wrap(err)
 }
 
-func (c *Client) TruncateAndInsert(ctx context.Context, tableRows []any) error {
+func (c *Client) DeleteAndInsert(ctx context.Context, tableRows []any) error {
 	for _, rows := range tableRows {
 		stmt := &gorm.Statement{DB: c.gormDB}
 		if err := stmt.Parse(rows); err != nil {
@@ -124,7 +122,7 @@ func (c *Client) TruncateAndInsert(ctx context.Context, tableRows []any) error {
 		}
 		table := stmt.Schema.Table
 
-		if _, err := c.db.ExecContext(ctx, fmt.Sprintf("truncate table %s", table)); err != nil {
+		if _, err := c.db.ExecContext(ctx, fmt.Sprintf("delete from %s", table)); err != nil {
 			return errtrace.Wrap(err)
 		}
 
@@ -138,7 +136,9 @@ func (c *Client) TruncateAndInsert(ctx context.Context, tableRows []any) error {
 	return nil
 }
 
-func (c *Client) TruncateAll(ctx context.Context) error {
+// DeleteAll は全テーブルのレコードを削除する
+// 少量のレコードではDDLのtruncateよりも高速なため、deleteを使用する
+func (c *Client) DeleteAll(ctx context.Context) error {
 	rows, err := c.db.QueryContext(ctx, "select table_name from information_schema.tables where table_schema = ?", c.DSN.Database)
 	if err != nil {
 		return errtrace.Wrap(err)
@@ -158,7 +158,7 @@ func (c *Client) TruncateAll(ctx context.Context) error {
 	}
 
 	for _, table := range tables {
-		if _, err := c.db.ExecContext(ctx, fmt.Sprintf("truncate table %s", table)); err != nil {
+		if _, err := c.db.ExecContext(ctx, fmt.Sprintf("delete from %s", table)); err != nil {
 			return errtrace.Wrap(err, slog.String("table", table))
 		}
 	}
