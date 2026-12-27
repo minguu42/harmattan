@@ -6,11 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "jq -r '.tool_input.file_path | select(endswith(\".go\"))' | xargs -r go tool goimports -w"
-          },
-          {
-            "type": "command",
-            "command": "jq -r '.tool_input.file_path | select(endswith(\".go\"))' | xargs -r dirname | xargs -r go fix"
+            "command": "f=$(jq -r '.tool_input.file_path'); case \"$f\" in *.go) go tool goimports -w \"$f\" && go fix \"$(dirname \"$f\")\";; esac"
           },
           {
             "type": "command",
