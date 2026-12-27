@@ -14,6 +14,7 @@ import (
 	"github.com/minguu42/harmattan/internal/atel"
 	"github.com/minguu42/harmattan/internal/database/databasetest"
 	"github.com/minguu42/harmattan/internal/lib/clock"
+	"github.com/minguu42/harmattan/internal/lib/errtrace"
 	"github.com/minguu42/harmattan/internal/lib/idgen"
 )
 
@@ -39,12 +40,18 @@ func init() {
 }
 
 func TestMain(m *testing.M) {
+	if err := run(m); err != nil {
+		log.Fatalf("%+v", err)
+	}
+}
+
+func run(m *testing.M) error {
 	ctx := context.Background()
 
 	var err error
 	tdb, err = databasetest.NewClient(ctx, "harmattan_test")
 	if err != nil {
-		log.Fatalf("%+v", err)
+		return errtrace.Wrap(err)
 	}
 	defer atel.Capture(ctx, "Failed to close test database client")(tdb.Close)
 
@@ -58,13 +65,13 @@ func TestMain(m *testing.M) {
 		DBPassword:        tdb.DSN.Password,
 	})
 	if err != nil {
-		log.Fatalf("%+v", err)
+		return errtrace.Wrap(err)
 	}
 	defer atel.Capture(ctx, "Failed to close factory")(f.Close)
 
 	h, err := api.NewHandler(f, "xxxxxxx", []string{"http://localhost:5173"})
 	if err != nil {
-		log.Fatalf("%+v", err)
+		return errtrace.Wrap(err)
 	}
 
 	now := time.Date(2025, 1, 1, 0, 10, 0, 0, time.Local)
@@ -76,4 +83,5 @@ func TestMain(m *testing.M) {
 	defer ts.Close()
 
 	m.Run()
+	return nil
 }
