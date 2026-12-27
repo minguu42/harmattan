@@ -45,8 +45,6 @@ func TestMain(m *testing.M) {
 	}
 }
 
-// run はテスト環境を構築してテストを実行する
-// log.Fatalfはdeferを実行せずに終了するため、初期化に失敗した場合も後始末できるようにTestMainから分離している
 func run(m *testing.M) error {
 	ctx := context.Background()
 
