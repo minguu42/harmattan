@@ -1,4 +1,4 @@
-UpdateStepの正常系。ステップを更新する。
+UpdateStepの正常系。ステップを更新し、他ユーザのステップには影響しない。
 
 -- setup.sql --
 insert into users (id, email, hashed_password, created_at, updated_at) values
@@ -22,7 +22,7 @@ PATCH /steps/STEP-000000000000000000001
 Authorization: Bearer ${TOKEN}
 Content-Type: application/json
 
-{"name": "更新後ステップ"}
+{"name": "更新後ステップ", "completed_at": "2025-01-01T12:00:00+09:00"}
 
 -- response.golden --
 200
@@ -33,6 +33,30 @@ Vary: Origin
   "id": "STEP-000000000000000000001",
   "task_id": "TASK-000000000000000000001",
   "name": "更新後ステップ",
+  "completed_at": "2025-01-01T12:00:00+09:00",
   "created_at": "2025-01-01T00:00:01+09:00",
   "updated_at": "2025-01-01T00:10:00+09:00"
 }
+
+-- db.golden --
+> select id, user_id, task_id, name, completed_at, created_at, updated_at from steps order by id;
+[
+  {
+    "id": "STEP-000000000000000000001",
+    "user_id": "USER-000000000000000000001",
+    "task_id": "TASK-000000000000000000001",
+    "name": "更新後ステップ",
+    "completed_at": "2025-01-01T12:00:00+09:00",
+    "created_at": "2025-01-01T00:00:01+09:00",
+    "updated_at": "2025-01-01T00:10:00+09:00"
+  },
+  {
+    "id": "STEP-000000000000000000002",
+    "user_id": "USER-000000000000000000002",
+    "task_id": "TASK-000000000000000000002",
+    "name": "ステップ2",
+    "completed_at": null,
+    "created_at": "2025-01-01T00:00:02+09:00",
+    "updated_at": "2025-01-01T00:00:02+09:00"
+  }
+]

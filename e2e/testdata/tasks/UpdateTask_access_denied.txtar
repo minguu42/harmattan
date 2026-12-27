@@ -29,3 +29,32 @@ Vary: Origin
   "code": 404,
   "message": "指定したタスクは見つかりません"
 }
+
+-- db.golden --
+> select id, user_id, project_id, name, content, priority, due_on, completed_at, created_at, updated_at from tasks order by id;
+[
+  {
+    "id": "TASK-000000000000000000001",
+    "user_id": "USER-000000000000000000001",
+    "project_id": "PROJECT-000000000000000001",
+    "name": "タスク1",
+    "content": "内容",
+    "priority": 1,
+    "due_on": null,
+    "completed_at": null,
+    "created_at": "2025-01-01T00:00:01+09:00",
+    "updated_at": "2025-01-01T00:00:01+09:00"
+  },
+  {
+    "id": "TASK-000000000000000000002",
+    "user_id": "USER-000000000000000000002",
+    "project_id": "PROJECT-000000000000000002",
+    "name": "タスク2",
+    "content": "内容",
+    "priority": 2,
+    "due_on": null,
+    "completed_at": null,
+    "created_at": "2025-01-01T00:00:02+09:00",
+    "updated_at": "2025-01-01T00:00:02+09:00"
+  }
+]
