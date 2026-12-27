@@ -26,6 +26,7 @@ paths:
 - `go test -shuffle=on ./...`: テストを実行する
 - `go test -shuffle=on ./internal/api/handler`: 特定のパッケージのテストを実行する
 - `go test -shuffle=on ./internal/api/handler -run TestHandlerName`: 特定のテストを実行する
+- `go test ./e2e -update`: 実際のテスト結果でE2Eテストのgoldenファイルを更新する
 
 ## エラー処理規約
 
@@ -54,6 +55,14 @@ paths:
 - テーブルテストの構造体は`name string`フィールドでサブテスト名を持たせ、`t.Run(tt.name, ...)`で実行する。
   - 期待値がゼロ値（`nil`など）の場合はそのフィールドを記載しない。
 - `t.Parallel()`の呼び出しの後は1行空ける。
+
+### E2Eテスト
+
+- `e2e/testdata/<resource>/<OperationID>_<testcase_name>.txtar`に1ケース1ファイルで置く。
+  - `<resource>`は`doc/openapi.yaml`の`tags`の値とする。
+  - 特定のオペレーションに属さないケースは`e2e/testdata/_general/<testcase_name>.txtar`に置く。
+- `request`と`response.golden`は必須とし、`setup.sql`と`db.golden`は必要な場合のみ書く。
+- 新規ケースは`response.golden`を空、`db.golden`を`> <クエリ>`の行だけにして書き、`-update`で実測値を埋める。
 
 ## 開発ノート
 
