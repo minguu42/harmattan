@@ -47,6 +47,8 @@ func runTestCase(t *testing.T, path string) {
 
 	files := make(map[string]string, len(archive.Files))
 	for _, f := range archive.Files {
+		require.Contains(t, []string{"setup.sql", "request", "response.golden", "db.golden"}, f.Name, "unknown section")
+		require.NotContains(t, files, f.Name, "duplicate section")
 		files[f.Name] = string(f.Data)
 	}
 	require.Contains(t, files, "request")
@@ -85,7 +87,7 @@ func parseRequest(t *testing.T, text string) *http.Request {
 	method, path, ok := strings.Cut(lines[0], " ")
 	require.True(t, ok, `request file must start with a "<method> <path>" line`)
 
-	req, err := http.NewRequest(method, ts.URL+path, strings.NewReader(body))
+	req, err := http.NewRequestWithContext(t.Context(), method, ts.URL+path, strings.NewReader(body))
 	require.NoError(t, err)
 	for _, line := range lines[1:] {
 		key, value, ok := strings.Cut(line, ":")
