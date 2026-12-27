@@ -14,7 +14,7 @@ import (
 
 func TestClient_Begin(t *testing.T) {
 	t.Run("commit", func(t *testing.T) {
-		require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+		require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 			database.Users{
 				{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 			},
@@ -46,7 +46,7 @@ func TestClient_Begin(t *testing.T) {
 		})
 	})
 	t.Run("rollback", func(t *testing.T) {
-		require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+		require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 			database.Users{
 				{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 			},
@@ -77,7 +77,7 @@ func TestClient_Begin(t *testing.T) {
 		tdb.Assert(t, []any{database.Projects{}})
 	})
 	t.Run("nested_begin", func(t *testing.T) {
-		require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+		require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 			database.Users{
 				{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 			},
@@ -129,7 +129,7 @@ func TestClient_Begin(t *testing.T) {
 		})
 	})
 	t.Run("nested_begin_rollback", func(t *testing.T) {
-		require.NoError(t, tdb.TruncateAndInsert(t.Context(), []any{
+		require.NoError(t, tdb.DeleteAndInsert(t.Context(), []any{
 			database.Users{
 				{ID: "user01", Email: "user01@dummy.invalid", HashedPassword: "pass", CreatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst), UpdatedAt: time.Date(2025, 1, 1, 0, 0, 1, 0, jst)},
 			},

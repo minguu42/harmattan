@@ -52,7 +52,7 @@ func runTestCase(t *testing.T, path string) {
 	require.Contains(t, files, "request")
 	require.Contains(t, files, "response.golden")
 
-	require.NoError(t, tdb.TruncateAll(t.Context()))
+	require.NoError(t, tdb.DeleteAll(t.Context()))
 	if setup, ok := files["setup.sql"]; ok {
 		require.NoError(t, tdb.Exec(t.Context(), setup))
 	}
